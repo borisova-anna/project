@@ -1,0 +1,10 @@
+.DS_Store
+.venv/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+__MACOSX/
