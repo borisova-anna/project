@@ -93,3 +93,5 @@ python -m streamlit run app/streamlit_app.py --server.address=127.0.0.1
 [Локальный дашборд ActiveShop](http://localhost:8080/superset/dashboard/activeshop-2025/) содержит выручку за год, динамику по месяцам, категории, регионы и конверсию каналов. Для просмотра нужен вход в локальный Superset.
 
 Для создания на этом Mac после SQL-этапа запустите `python src/setup_superset.py`. Скрипт рассчитан на контейнер superset с Apache Superset 6.1.0, драйвером mysqlclient и доступом к MySQL через host.docker.internal. Подключение сохраняется в локальном Superset. Существующий дашборд с тем же адресом сохраняется без изменений.
+
+![ActiveShop · Продажи за 2025 год в Apache Superset](images/superset_dashboard.png)

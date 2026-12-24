@@ -116,7 +116,7 @@ for n, (title, label, sql, width) in enumerate(queries):
     )
     if n == 0:
         params.update(
-            metric=metric, y_axis_format=",.2f", subheader="3 588 доставленных заказов"
+            groupby=[], metric=metric, y_axis_format=",.2f", subheader="3 588 доставленных заказов"
         )
     if n == 1:
         params.update(
@@ -124,7 +124,7 @@ for n, (title, label, sql, width) in enumerate(queries):
             groupby=[],
             x_axis_sort="name",
             x_axis_sort_asc=True,
-            show_value=True,
+            show_value=False,
             y_axis_format=",.0f",
         )
     if n > 1:
