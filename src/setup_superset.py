@@ -4,7 +4,7 @@ import subprocess
 
 from database import get_engine
 
-url = get_engine().url.set(drivername="mysql+mysqldb", host="host.docker.internal")
+url = get_engine().url.set(drivername="postgresql+psycopg2", host="host.docker.internal")
 script = Path(__file__).with_name("superset_dashboard.py").read_text()
 # Передаём адрес с паролем через stdin, чтобы он не попал в аргументы команды.
 subprocess.run(

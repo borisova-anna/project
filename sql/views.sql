@@ -1,5 +1,5 @@
 -- Одна строка на доставленный заказ. Канал берём из сессии оформления.
-CREATE VIEW IF NOT EXISTS v_order_analytics AS
+CREATE OR REPLACE VIEW v_order_analytics AS
 SELECT o.order_id, o.order_date, o.customer_id, c.region, c.loyalty_level,
        s.channel, o.promo_code, o.discount_percent, o.order_amount,
        o.delivery_days, o.customer_rating
@@ -10,7 +10,7 @@ WHERE o.status = 'delivered';
 
 -- Одна строка на товарную позицию. Распределяем фактическую сумму заказа
 -- пропорционально стоимости строк. Разницу округления относим на первую позицию.
-CREATE VIEW IF NOT EXISTS v_item_analytics AS
+CREATE OR REPLACE VIEW v_item_analytics AS
 WITH items AS (
     SELECT i.item_id, i.order_id, p.product_id, p.product_name, p.category,
            i.quantity, p.unit_cost * i.quantity AS cost, o.order_amount,

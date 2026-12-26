@@ -1,8 +1,11 @@
 -- Проверяем, к какой базе и под какой учётной записью подключились.
 SELECT
-    DATABASE() AS database_name,
-    CURRENT_USER() AS mysql_account,
-    VERSION() AS mysql_version;
+    current_database() AS database_name,
+    current_user AS postgres_account,
+    VERSION() AS postgres_version;
 
 -- Какие таблицы и представления уже есть в базе проекта?
-SHOW TABLES FROM activeshop;
+SELECT table_name, table_type
+FROM information_schema.tables
+WHERE table_schema = 'public'
+ORDER BY table_name;

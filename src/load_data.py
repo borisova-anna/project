@@ -10,7 +10,7 @@ tables = ["customers", "products", "orders", "order_items", "sessions"]
 def load_data():
     engine = get_engine()
     with engine.begin() as conn:
-        if conn.exec_driver_sql("SELECT DATABASE()").scalar() != "activeshop":
+        if conn.exec_driver_sql("SELECT current_database()").scalar() != "activeshop":
             raise ValueError("Проверьте имя базы в .env")
         schema = (root / "sql/schema.sql").read_text()
         for statement in schema.split(";"):
@@ -21,6 +21,9 @@ def load_data():
     with engine.begin() as conn:
         for name in tables:
             df = pd.read_csv(root / "data/processed" / f"{name}.csv")
+            for column in ["signup_date", "order_date", "session_start"]:
+                if column in df:
+                    df[column] = pd.to_datetime(df[column])
             if not conn.exec_driver_sql(f"SELECT 1 FROM {name} LIMIT 1").first():
                 df.to_sql(name, conn, if_exists="append", index=False, chunksize=500)
 
@@ -28,7 +31,6 @@ def load_data():
             db = pd.read_sql(f"SELECT * FROM {name}", conn)
             for column in ["signup_date", "order_date", "session_start"]:
                 if column in df:
-                    df[column] = pd.to_datetime(df[column])
                     db[column] = pd.to_datetime(db[column])
             key = df.columns[0]
             pd.testing.assert_frame_equal(

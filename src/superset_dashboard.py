@@ -18,7 +18,7 @@ with engine.connect() as con:
     print(con.execute("SELECT COUNT(*) FROM v_order_analytics").scalar())
 if db.session.query(Dashboard).filter_by(slug="activeshop-2025").first():
     sys.exit()
-database = Database(database_name="ActiveShop MySQL")
+database = Database(database_name="ActiveShop PostgreSQL")
 database.set_sqlalchemy_uri(uri)
 db.session.add(database)
 db.session.flush()
@@ -59,7 +59,7 @@ queries = [
     (
         "Выручка по месяцам",
         "Месяц",
-        "SELECT DATE_FORMAT(order_date,'%Y-%m') AS dim, SUM(order_amount) AS val FROM v_order_analytics GROUP BY 1",
+        "SELECT TO_CHAR(order_date,'YYYY-MM') AS dim, SUM(order_amount) AS val FROM v_order_analytics GROUP BY 1",
         8,
     ),
     (
@@ -85,7 +85,7 @@ for n, (title, label, sql, width) in enumerate(queries):
     t = SqlaTable(
         table_name="ActiveShop " + label,
         database=database,
-        schema="activeshop",
+        schema="public",
         sql=sql,
     )
     t.columns = [

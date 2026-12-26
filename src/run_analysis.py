@@ -8,7 +8,7 @@ sql_dir = Path(__file__).resolve().parents[1] / "sql"
 
 def run_analysis():
     with get_engine().begin() as conn:
-        if conn.exec_driver_sql("SELECT DATABASE()").scalar() != "activeshop":
+        if conn.exec_driver_sql("SELECT current_database()").scalar() != "activeshop":
             raise ValueError("Проверьте имя базы в .env")
         for filename in ["views.sql", "analysis.sql"]:
             for query in (sql_dir / filename).read_text().split(";"):

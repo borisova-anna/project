@@ -11,11 +11,11 @@ WITH ranked AS (
     FROM v_order_analytics
 )
 SELECT AVG(order_amount) AS median_check FROM ranked
-WHERE rn BETWEEN n / 2 AND n / 2 + 1;
+WHERE rn BETWEEN n / 2.0 AND n / 2.0 + 1;
 
 -- 2. Месячная динамика. Для января нет предыдущего месяца.
 WITH monthly AS (
-    SELECT DATE_FORMAT(order_date, '%Y-%m') AS sales_month,
+    SELECT TO_CHAR(order_date, 'YYYY-MM') AS sales_month,
            SUM(order_amount) AS revenue, COUNT(*) AS orders_count,
            ROUND(AVG(order_amount), 2) AS avg_check
     FROM v_order_analytics
@@ -65,9 +65,9 @@ WITH buyers AS (
     SELECT customer_id, COUNT(*) AS orders_count
     FROM v_order_analytics GROUP BY customer_id
 )
-SELECT SUM(orders_count > 1) AS repeat_buyers,
-       ROUND(100 * AVG(orders_count > 1), 2) AS pct_of_buyers,
-       ROUND(100 * SUM(orders_count > 1) / (SELECT COUNT(*) FROM customers), 2) AS pct_of_customers
+SELECT COUNT(*) FILTER (WHERE orders_count > 1) AS repeat_buyers,
+       ROUND(100 * AVG(CASE WHEN orders_count > 1 THEN 1 ELSE 0 END), 2) AS pct_of_buyers,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE orders_count > 1) / (SELECT COUNT(*) FROM customers), 2) AS pct_of_customers
 FROM buyers;
 
 -- 6. Для конверсии учитываем все созданные заказы, для выручки только доставленные.
