@@ -205,6 +205,33 @@ def customers():
     table.columns = ["Заказы", "Средний чек", "Выручка"]
     st.dataframe(table.rename_axis(label).round(2), width="stretch")
     st.caption(note)
+    if section == "Покупки":
+        with st.expander("Новые и лояльные покупатели"):
+            registrations = pd.read_csv(
+                data / "customers.csv", usecols=["customer_id", "signup_date"]
+            )
+            buyers = sales.merge(
+                registrations, on="customer_id", validate="many_to_one"
+            )
+            new = buyers.signup_date.str.startswith("2025")
+            repeat = buyers.customer_id.duplicated(keep=False)
+            buyers["Группа"] = new.map({True: "Новые", False: "Лояльные"})
+            comparison = (
+                buyers[new | repeat]
+                .groupby("Группа")
+                .agg(
+                    Покупатели=("customer_id", "nunique"),
+                    Заказы=("order_id", "size"),
+                    Чек=("order_amount", "mean"),
+                )
+            )
+            st.dataframe(
+                comparison.rename(columns={"Чек": "Средний чек"}).round(2),
+                width="stretch",
+            )
+            st.caption(
+                "Новые зарегистрировались в 2025 году. Лояльные зарегистрировались раньше и сделали минимум две покупки за год. В группе новых всего три человека, поэтому разницу в чеках нельзя обобщать."
+            )
     st.subheader("Топ-10 покупателей по выручке")
     top = sales.groupby("customer_id").order_amount.sum().nlargest(10)
     st.write(
